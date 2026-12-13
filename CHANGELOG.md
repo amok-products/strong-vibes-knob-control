@@ -9,10 +9,14 @@ together on every functional change (see `CONTRIBUTING.md`).
 
 ## [1.4.1] - 2026-12-13
 
+### Changed
+- Larger boot logo: 256x239 instead of 178x166, held for 4 s instead of 3 s
+  before it fades into the UI. The embedded image grows from ~29 KB to ~60 KB.
+  The source art is now tracked in `assets/branding/`.
+
 ### Fixed
-- Brings the wand power-button fix from 1.3.10 (below) onto the 1.4.x line. That fix
-  was released from the 1.3.x branch and was missing from 1.4.0. 1.4.1 = 1.4.0
-  (16 MB OTA partition table, larger boot logo) + the 1.3.10 fix. No other changes.
+- Includes the wand power-button fix described under 1.3.10 below. It was
+  developed on a branch cut from 1.3.9, so 1.4.0 did not have it.
 
 ## [1.4.0] - 2026-07-07
 

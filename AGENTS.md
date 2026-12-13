@@ -71,6 +71,24 @@ Reliable non-interactive recipe — reset with esptool **alone**, then reopen an
 
 `<PORT>` is the ESP32-S3 port from the section above.
 
+## BLE trace build (seeing what the knob and wand say to each other)
+
+A normal build is quiet about BLE traffic. The trace build logs every datagram in both
+directions (`knob->emw`, `emw->knob`, `webapp->emw`) plus the bridge's cached wand state.
+It does not change what the knob sends. The boot banner says `BLE trace ON`.
+
+```bash
+idf.py -B build-trace -DSDKCONFIG=build-trace/sdkconfig \
+       -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.trace" build
+idf.py -B build-trace -p PORT flash
+python tools/ble_trace_capture.py PORT trace.log 3600   # timestamps every line
+```
+
+- Keep it in its own build directory (`build-trace/`, git-ignored) so `build/` stays the
+  release build.
+- Stop the capture script before running esptool / `idf.py flash` on the same port.
+- Do not ship a trace build: flash the normal build again when the debugging is done.
+
 ## BLE-name note
 
 The firmware advertises a fixed BLE device name defined once in `main/vibe_protocol.h`

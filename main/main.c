@@ -64,12 +64,20 @@ static void nimble_host_task(void *param)
 
 void app_main(void)
 {
+#if CONFIG_SV_KNOB_BLE_TRACE
+    ESP_LOGI(TAG, "Strong Vibes Knob Control starting... (fw %s, BLE trace ON)", SV_KNOB_FW_VERSION);
+#else
     ESP_LOGI(TAG, "Strong Vibes Knob Control starting... (fw %s)", SV_KNOB_FW_VERSION);
+#endif
 
     /* Reduce log noise: only warnings+ from chatty components */
     esp_log_level_set("Knob", ESP_LOG_WARN);
     esp_log_level_set("bridge", ESP_LOG_INFO);
+#if CONFIG_SV_KNOB_BLE_TRACE
+    esp_log_level_set("encoder", ESP_LOG_INFO);   /* show auto-flat / reset decisions */
+#else
     esp_log_level_set("encoder", ESP_LOG_WARN);
+#endif
     esp_log_level_set("NimBLE", ESP_LOG_WARN);
     esp_log_level_set("display", ESP_LOG_WARN);
 

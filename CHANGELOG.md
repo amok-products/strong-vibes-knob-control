@@ -7,6 +7,17 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The version here mirrors `SV_KNOB_FW_VERSION` in `main/version.h`. Bump both
 together on every functional change (see `CONTRIBUTING.md`).
 
+## [1.4.2] - 2026-12-13
+
+### Added
+- Optional **BLE trace build** (`CONFIG_SV_KNOB_BLE_TRACE`, off by default). It
+  logs every datagram between the knob, the wand and a web controller on the
+  serial console, with the knob's cached wand state, for debugging on hardware.
+  It does not change what the knob sends. Build it with the `sdkconfig.trace`
+  overlay in its own build directory and record the log with
+  `tools/ble_trace_capture.py` (see `AGENTS.md`). The normal build is unchanged
+  apart from the version number.
+
 ## [1.4.1] - 2026-12-13
 
 ### Changed

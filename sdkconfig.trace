@@ -1,0 +1,5 @@
+# Overlay for the BLE trace build. Use it on top of sdkconfig.defaults, in its own
+# build directory, so the normal build is left alone (see AGENTS.md):
+#   idf.py -B build-trace -DSDKCONFIG=build-trace/sdkconfig \
+#          -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.trace" build
+CONFIG_SV_KNOB_BLE_TRACE=y

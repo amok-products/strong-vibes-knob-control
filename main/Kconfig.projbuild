@@ -1,0 +1,14 @@
+menu "Strong Vibes Knob"
+
+config SV_KNOB_BLE_TRACE
+    bool "BLE trace: log every datagram between knob, wand and web controller"
+    default n
+    help
+        Diagnostic build option. Logs every datagram the knob sends to the wand,
+        every datagram the wand notifies, and every web-controller write, at INFO
+        level on the serial console, together with the bridge's cached wand state.
+        It does not change what the knob sends. Leave it off for release builds:
+        the extra logging adds latency in the BLE path. Enable it with the
+        sdkconfig.trace overlay (see AGENTS.md).
+
+endmenu

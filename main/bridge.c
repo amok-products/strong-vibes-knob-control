@@ -284,7 +284,11 @@ static void bridge_task(void *param)
             int n = evt.len < 12 ? evt.len : 12;
             for (int i = 0; i < n; i++)
                 snprintf(hex + i * 3, 4, "%02x ", evt.data[i]);
+#if CONFIG_SV_KNOB_BLE_TRACE
+            ESP_LOGI(TAG, "webapp->emw [%d] %s", evt.len, hex);
+#else
             ESP_LOGD(TAG, "webapp->emw [%d] %s", evt.len, hex);
+#endif
             inspect_and_sync_display(evt.data, evt.len, false);
             ble_client_forward(evt.data, evt.len);
             display_notify_ble_activity();
@@ -302,7 +306,16 @@ static void bridge_task(void *param)
             const char *kind =
                 (evt.len && evt.data[0] != 0x10 && evt.data[0] != 0xFF)
                     ? "wand-private" : "vibe";
+#if CONFIG_SV_KNOB_BLE_TRACE
+            /* Trace build: also show the cached wand state BEFORE this frame is
+             * applied, so a capture shows what the knob believed at that moment. */
+            ESP_LOGI(TAG, "emw->knob [%d] %s: %s| cached state=%d pat=%02x mic=%d "
+                          "resume=%d own=%d webapp=%d",
+                     evt.len, kind, hex, emw_motor_state, emw_pattern_id, emw_mic,
+                     emw_resume_mic, knob_owns_pattern, ble_server_is_connected());
+#else
             ESP_LOGD(TAG, "emw->knob [%d] %s: %s", evt.len, kind, hex);
+#endif
             inspect_and_sync_display(evt.data, evt.len, true);
             ble_server_notify(evt.data, evt.len);
             display_notify_ble_activity();

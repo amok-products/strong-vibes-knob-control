@@ -52,7 +52,10 @@ On every functional change:
    (PATCH for fixes, MINOR for backward-compatible features, MAJOR for breaking).
 2. Add a matching top entry to `CHANGELOG.md`. The top CHANGELOG version must
    equal `SV_KNOB_FW_VERSION`.
-3. When cutting a release, tag it `vX.Y.Z` on the merge commit.
+3. When cutting a release, tag it `vX.Y.Z` on the merge commit. Pushing the
+   tag runs the Release workflow: it builds the firmware, publishes a GitHub
+   Release and puts it on the update site (<https://knob.emw4u.com>), where
+   users' knobs pick it up. Tag only what has been tested on hardware.
 
 Even defensive / no-behavior-change edits get a PATCH bump so builds are
 attributable during hardware regression testing.

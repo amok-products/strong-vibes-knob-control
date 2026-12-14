@@ -7,6 +7,27 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The version here mirrors `SV_KNOB_FW_VERSION` in `main/version.h`. Bump both
 together on every functional change (see `CONTRIBUTING.md`).
 
+## [1.4.3] - 2026-12-14
+
+### Added
+- **USB updater** (`updater/`, published at <https://knob.emw4u.com>): a web
+  page that updates a knob over USB from Chrome or Edge, with nothing to
+  install. It only lists the knob's main chip, so a USB-C plug turned the wrong
+  way shows an empty list, and it refuses to write to anything that is not an
+  ESP32-S3 with 16 MB flash. It reads which firmware the knob has and offers
+  the update only when a newer release exists.
+- The knob now **reports its firmware version over USB**: the release version
+  (`SV_KNOB_FW_VERSION`) is stamped into the app image as the ESP-IDF project
+  version, where the updater reads it. Earlier builds carried a git hash there,
+  so the updater treats them as "older, version unknown". The boot log's
+  `App version:` line shows the same string.
+- **Releases**: pushing a tag `vX.Y.Z` on `main` builds the firmware in CI and
+  publishes a GitHub Release with the flashable images and a `manifest.json`
+  (`tools/make_release_manifest.py`); the update site then serves that release.
+  Pull requests now get a firmware build and updater tests as checks.
+
+The knob's behaviour on BLE, the display and the encoder is unchanged.
+
 ## [1.4.2] - 2026-12-13
 
 ### Added

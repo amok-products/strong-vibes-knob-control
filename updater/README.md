@@ -7,9 +7,10 @@ from Chrome or Edge on a computer, using Web Serial and
 What it does, in order:
 
 1. Loads `firmware/manifest.json` — the latest release, published next to the page.
-2. Asks the browser for the knob's USB port. Only the knob's main chip is listed
-   (Espressif USB serial/JTAG, `303A:1001`), so a USB-C plug turned the wrong way
-   shows an empty list.
+2. Asks the browser for the knob's USB port. The list offers both sides of the knob's
+   USB-C socket: the main chip (Espressif USB serial/JTAG, `303A:1001`) and the WCH
+   adapter the computer sees when the plug is turned the wrong way (`1A86:…`). If the
+   wrong side is picked, the page says to turn the plug and touches nothing.
 3. Restarts the knob into its bootloader and checks it is an ESP32-S3 with 16 MB flash.
 4. Reads the installed firmware version from flash and compares it with the release.
 5. On request: downloads the images, checks each against its SHA-256, writes them,

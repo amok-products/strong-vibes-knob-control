@@ -4,34 +4,26 @@
 // Talking to a knob over USB: find the port, enter the bootloader, check it is
 // really the knob's main chip, read the installed version, write new firmware.
 
-import { ESPLoader, ESPRESSIF_VID, Transport, USB_JTAG_SERIAL_PID } from 'esptool-js';
+import { ESPLoader, Transport } from 'esptool-js';
 import {
   APP_DESC_OFFSET,
   APP_DESC_SIZE,
   APP_SLOT_OFFSETS,
+  KNOB_USB,
   OTADATA_OFFSET,
   OTADATA_SIZE,
   REQUIRED_CHIP,
+  WRONG_SIDE_USB,
   activeAppSlot,
   parseAppDescriptor,
+  usbRole,
   type InstalledFirmware,
 } from './firmware.ts';
 import { md5Hex } from './md5.ts';
 
-/**
- * The knob's USB-C socket is shared by two chips; the way the plug is turned
- * selects one. The main chip (ESP32-S3, the one that gets the firmware) shows
- * up as Espressif's built-in USB serial/JTAG unit. The other chip sits behind a
- * different USB serial adapter, so with the plug the wrong way round nothing
- * matches this filter and the browser's port list stays empty.
- */
-export const KNOB_USB_FILTER: SerialPortFilter = {
-  usbVendorId: ESPRESSIF_VID,
-  usbProductId: USB_JTAG_SERIAL_PID,
-};
-
 export type KnobErrorCode =
   | 'no-port' // the user closed the port list without picking a knob
+  | 'wrong-way' // the USB-C plug is turned so the computer sees the knob's second chip
   | 'port-busy' // another tab or program holds the port
   | 'no-answer' // the chip did not enter the bootloader
   | 'wrong-chip' // not an ESP32-S3
@@ -62,30 +54,47 @@ export function serialSupported(): boolean {
   return typeof navigator !== 'undefined' && 'serial' in navigator;
 }
 
-function isKnobPort(port: SerialPort): boolean {
-  const info = port.getInfo();
-  return (
-    info.usbVendorId === KNOB_USB_FILTER.usbVendorId &&
-    info.usbProductId === KNOB_USB_FILTER.usbProductId
-  );
-}
-
-/** A connected knob the user has already allowed this page to use, if any. */
+/** A connected knob (right way round) the user has already allowed this page to use, if any. */
 export async function rememberedPort(): Promise<SerialPort | null> {
   const ports = await navigator.serial.getPorts();
-  return ports.find(isKnobPort) ?? null;
+  return ports.find((port) => usbRole(port.getInfo()) === 'knob') ?? null;
 }
 
-/** Show the browser's port list, limited to the knob's main chip. Needs a click. */
+/**
+ * Show the browser's port list and return the knob's port. Needs a click.
+ *
+ * The list offers both sides of the knob's socket. Only one is ever present,
+ * and listing the wrong side too lets the page say "turn the plug" instead of
+ * leaving the user with an empty list.
+ */
 export async function choosePort(): Promise<SerialPort> {
+  let port: SerialPort;
   try {
-    return await navigator.serial.requestPort({ filters: [KNOB_USB_FILTER] });
+    port = await navigator.serial.requestPort({ filters: [KNOB_USB, WRONG_SIDE_USB] });
   } catch (err) {
     if (err instanceof DOMException && err.name === 'NotFoundError') {
       throw new KnobError('no-port', '', err);
     }
     throw err;
   }
+  if (usbRole(port.getInfo()) !== 'knob') throw new KnobError('wrong-way');
+  return port;
+}
+
+/**
+ * Call `onUnplugged` when a wrong-way-round knob the user picked earlier is
+ * unplugged, so the page can prompt for the next step. Returns a function that
+ * stops listening.
+ */
+export function watchWrongSideUnplug(onUnplugged: () => void): () => void {
+  const listener = (event: Event) => {
+    const port = event.target as Partial<SerialPort> | null;
+    if (typeof port?.getInfo === 'function' && usbRole(port.getInfo()) === 'wrong-side') {
+      onUnplugged();
+    }
+  };
+  navigator.serial.addEventListener('disconnect', listener);
+  return () => navigator.serial.removeEventListener('disconnect', listener);
 }
 
 /** Size of one otadata entry; all the slot selection needs. */

@@ -10,6 +10,27 @@ export const REQUIRED_CHIP = 'ESP32-S3';
 /** Project name stamped into every Strong Vibes Knob Control image. */
 export const PROJECT_NAME = 'strong-vibes-knob-control';
 
+/**
+ * The knob's USB-C socket is shared by two chips; the way the plug is turned
+ * selects one. The main chip (ESP32-S3, the one that takes the firmware) shows
+ * up as Espressif's built-in USB serial/JTAG unit. Turned the other way, the
+ * computer sees the second (audio) chip behind a WCH USB serial adapter
+ * (CH340 `1A86:7523` on the unit measured; other board batches use a CH343,
+ * same vendor) — so the vendor alone is matched.
+ */
+export const KNOB_USB = { usbVendorId: 0x303a, usbProductId: 0x1001 } as const;
+export const WRONG_SIDE_USB = { usbVendorId: 0x1a86 } as const;
+
+export type UsbRole = 'knob' | 'wrong-side' | 'other';
+
+/** Which side of the knob's socket a USB serial port belongs to, by its USB IDs. */
+export function usbRole(info: { usbVendorId?: number; usbProductId?: number }): UsbRole {
+  if (info.usbVendorId === KNOB_USB.usbVendorId && info.usbProductId === KNOB_USB.usbProductId) {
+    return 'knob';
+  }
+  return info.usbVendorId === WRONG_SIDE_USB.usbVendorId ? 'wrong-side' : 'other';
+}
+
 /** Flash layout the firmware uses (see partitions.csv). */
 export const OTADATA_OFFSET = 0xe000;
 export const OTADATA_SIZE = 0x2000;

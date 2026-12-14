@@ -17,6 +17,7 @@ import {
   choosePort,
   rememberedPort,
   serialSupported,
+  watchWrongSideUnplug,
   type FlashImage,
 } from './knob.ts';
 
@@ -34,12 +35,15 @@ const progressEl = el<HTMLProgressElement>('progress');
 const primaryBtn = el<HTMLButtonElement>('primary');
 const secondaryBtn = el<HTMLButtonElement>('secondary');
 const cableHelp = el<HTMLDetailsElement>('cable-help');
+const listHelp = el<HTMLDetailsElement>('list-help');
 const logEl = el<HTMLPreElement>('log');
 
 let manifest: Manifest | null = null;
 let busy = false;
 /** True from the first byte written until the new firmware is confirmed. */
 let writeStarted = false;
+/** True while the "plug is the wrong way round" message is on screen. */
+let awaitingFlip = false;
 
 function log(line: string): void {
   const stamp = new Date().toISOString().slice(11, 19);
@@ -50,6 +54,7 @@ function log(line: string): void {
 type Tone = 'info' | 'ok' | 'warn' | 'error';
 
 function say(tone: Tone, ...paragraphs: string[]): void {
+  awaitingFlip = false;
   statusEl.className = `status ${tone}`;
   statusEl.replaceChildren(
     ...paragraphs.map((text) => {
@@ -108,12 +113,22 @@ function showError(raw: unknown): void {
   }
   switch (err.code) {
     case 'no-port':
-      cableHelp.open = true;
+      listHelp.open = true;
       say(
         'warn',
         'No knob was selected.',
-        'If the list was empty, the USB-C plug is most likely the wrong way round. See “Knob not in the list?” below.',
+        'If the list was empty, the computer does not see the knob at all — usually the cable. See “Knob not in the list?” below.',
       );
+      break;
+    case 'wrong-way':
+      cableHelp.open = true;
+      say(
+        'error',
+        'The USB-C plug is the wrong way round.',
+        'The computer sees the knob’s second chip, not the one that takes the firmware. Nothing was changed.',
+        'Unplug the cable at the knob, turn the plug over (half a turn), plug it in again and press Connect knob.',
+      );
+      awaitingFlip = true;
       break;
     case 'port-busy':
       say(
@@ -135,7 +150,7 @@ function showError(raw: unknown): void {
       say(
         'error',
         `This is not the knob’s main chip (found ${err.detail}). Nothing was changed.`,
-        'Unplug the cable at the knob, turn the plug over, plug it in again and press Connect knob.',
+        'If this is a knob: unplug the cable at the knob, turn the plug over, plug it in again and press Connect knob.',
       );
       break;
     case 'wrong-flash':
@@ -297,6 +312,14 @@ async function start(): Promise<void> {
     return;
   }
   offer(connectAction);
+  watchWrongSideUnplug(() => {
+    if (!awaitingFlip || busy) return;
+    say(
+      'info',
+      'Cable unplugged.',
+      'Now turn the plug over, plug it in again at the knob and press Connect knob.',
+    );
+  });
   try {
     manifest = await loadManifest();
     latestEl.textContent = `latest v${manifest.version}`;

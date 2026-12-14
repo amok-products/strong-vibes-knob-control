@@ -12,9 +12,9 @@ together on every functional change (see `CONTRIBUTING.md`).
 ### Added
 - **USB updater** (`updater/`, published at <https://knob.emw4u.com>): a web
   page that updates a knob over USB from Chrome or Edge, with nothing to
-  install. It only lists the knob's main chip, so a USB-C plug turned the wrong
-  way shows an empty list, and it refuses to write to anything that is not an
-  ESP32-S3 with 16 MB flash. It reads which firmware the knob has and offers
+  install. It recognises a USB-C plug turned the wrong way and tells the user
+  to turn it, and it refuses to write to anything that is not an ESP32-S3 with
+  16 MB flash. It reads which firmware the knob has and offers
   the update only when a newer release exists.
 - The knob now **reports its firmware version over USB**: the release version
   (`SV_KNOB_FW_VERSION`) is stamped into the app image as the ESP-IDF project

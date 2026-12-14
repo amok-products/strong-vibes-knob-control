@@ -9,6 +9,7 @@ import {
   parseAppDescriptor,
   parseManifest,
   sha256Hex,
+  usbRole,
 } from './firmware.ts';
 import { md5Hex } from './md5.ts';
 
@@ -63,6 +64,19 @@ test('app descriptor: erased flash and other firmware are not recognised', () =>
   const parsed = parseAppDescriptor(other);
   assert.equal(parsed.recognised, false);
   assert.equal(parsed.project, 'arduino-lib-builder');
+});
+
+test('usbRole tells the two sides of the knob socket apart', () => {
+  // Right way round: Espressif USB serial/JTAG (read from a knob).
+  assert.equal(usbRole({ usbVendorId: 0x303a, usbProductId: 0x1001 }), 'knob');
+  // Wrong way round: WCH CH340, as a flipped knob enumerates (1A86:7523).
+  assert.equal(usbRole({ usbVendorId: 0x1a86, usbProductId: 0x7523 }), 'wrong-side');
+  // Other board batches use a CH343 from the same vendor.
+  assert.equal(usbRole({ usbVendorId: 0x1a86, usbProductId: 0x55d3 }), 'wrong-side');
+  // Another Espressif product, an FTDI adapter, a Bluetooth port without USB IDs.
+  assert.equal(usbRole({ usbVendorId: 0x303a, usbProductId: 0x0002 }), 'other');
+  assert.equal(usbRole({ usbVendorId: 0x0403, usbProductId: 0x6001 }), 'other');
+  assert.equal(usbRole({}), 'other');
 });
 
 test('compareVersions', () => {

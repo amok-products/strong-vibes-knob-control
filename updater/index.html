@@ -49,10 +49,13 @@
 
           <div class="card">
             <ol class="steps">
-              <li>Connect the knob to this computer with a <b>USB cable</b>.</li>
               <li>
-                Press <b>Connect knob</b> and pick <b>USB JTAG/serial debug unit</b> in the list
-                that opens.
+                Connect the knob to this computer with a <b>USB-A to USB-C cable</b> — the kind
+                with the flat, rectangular plug at the computer end.
+              </li>
+              <li>
+                Press <b>Connect knob</b> and pick the device in the list that opens. The page tells
+                you if the plug needs turning.
               </li>
               <li>
                 The page reads which firmware the knob has and offers the update if there is one.
@@ -75,19 +78,35 @@
           <p class="sub">The usual culprit is the cable.</p>
 
           <details id="cable-help" class="card">
-            <summary>Knob not in the list?</summary>
+            <summary>Which cable, and which way round?</summary>
             <p>
               The knob’s USB-C socket is shared by two chips, and the way the plug is turned decides
-              which one the computer sees. If the list is empty, the plug is the wrong way round:
+              which one the computer sees. Only one way reaches the chip that takes the firmware.
             </p>
             <ol class="steps">
-              <li>Unplug the cable <b>at the knob</b>.</li>
-              <li>Turn the plug over (half a turn) and plug it in again.</li>
+              <li>
+                Use a <b>USB-A to USB-C cable</b>. A USB-C to USB-C cable does not reliably reach
+                the right chip, whichever way it is turned. If your computer only has USB-C ports,
+                put a USB-A adapter or hub in between.
+              </li>
+              <li>
+                If the page says the plug is the wrong way round: unplug the cable
+                <b>at the knob</b>, turn the plug over (half a turn) and plug it in again.
+              </li>
               <li>Press <b>Connect knob</b> again.</li>
             </ol>
+          </details>
+
+          <details id="list-help" class="card">
+            <summary>Knob not in the list?</summary>
             <p>
-              Still empty? Use a USB-A to USB-C cable that can carry data — some cables only charge.
+              An empty list means the computer does not see the knob at all. Check, in this order:
             </p>
+            <ol class="steps">
+              <li>The cable carries data — some cables only charge. Try another one.</li>
+              <li>It is a <b>USB-A to USB-C</b> cable, not USB-C to USB-C.</li>
+              <li>Turn the USB-C plug over at the knob and press <b>Connect knob</b> again.</li>
+            </ol>
           </details>
 
           <details class="card">

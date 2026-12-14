@@ -127,9 +127,12 @@ Things that bit us — keep them in mind when changing `updater/src/knob.ts`:
 - **Restart by hand.** `esptool-js` 0.7.1's hard reset never asserts the reset line. `close()`
   pulses RTS with DTR released; with DTR asserted the chip comes back up in download mode
   (dark screen) instead of the app.
-- **Only the main chip.** The port filter is Espressif's USB-serial-JTAG ID (`303A:1001`). The
-  audio chip sits behind a different USB serial adapter, so a flipped plug gives an empty list.
-  The chip type and 16 MB flash size are checked again before anything is written.
+- **Both sides of the socket are listed on purpose.** The port list offers the main chip
+  (Espressif USB-serial-JTAG, `303A:1001`) and the WCH serial adapter in front of the audio chip
+  (vendor `1A86`; a flipped knob measured as CH340 `1A86:7523`, "USB Serial"). Picking the WCH
+  side is answered with "the plug is the wrong way round" and nothing is opened or written. With
+  only the main chip in the filter a flipped plug gave an empty list and no explanation. The
+  chip type and 16 MB flash size are still checked before anything is written.
 - The images are written separately at their offsets (never as one merged image), so the NVS
   partition between them is left alone.
 - The custom domain is set in the repository's Pages settings, with a DNS `CNAME` from

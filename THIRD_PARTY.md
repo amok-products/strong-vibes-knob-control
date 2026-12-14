@@ -32,6 +32,8 @@ The web updater is a separate program from the firmware. Its build bundles:
 | `esptool-js` | Espressif Systems, npm | Apache-2.0 |
 | `pako` | npm (dependency of `esptool-js`) | MIT AND Zlib |
 | `atob-lite` | npm (dependency of `esptool-js`) | MIT |
+| `@fontsource/inter` (Inter typeface) | npm | OFL-1.1 |
+| `@fontsource/jetbrains-mono` (JetBrains Mono typeface) | npm | OFL-1.1 |
 
 ## Platform
 

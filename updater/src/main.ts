@@ -4,6 +4,11 @@
 // The page: load the latest release, connect to a knob, say what it has
 // installed, and update it when the user asks.
 
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
 import './style.css';
 import { judge, parseManifest, sha256Hex, type Manifest, type Verdict } from './firmware.ts';
 import {
@@ -23,7 +28,7 @@ function el<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 
-const latestEl = el<HTMLParagraphElement>('latest');
+const latestEl = el<HTMLSpanElement>('latest');
 const statusEl = el<HTMLDivElement>('status');
 const progressEl = el<HTMLProgressElement>('progress');
 const primaryBtn = el<HTMLButtonElement>('primary');
@@ -294,11 +299,11 @@ async function start(): Promise<void> {
   offer(connectAction);
   try {
     manifest = await loadManifest();
-    latestEl.textContent = `Latest firmware: ${manifest.version}`;
+    latestEl.textContent = `latest v${manifest.version}`;
     log(`latest release ${manifest.version} (${manifest.parts.length} files)`);
   } catch (err) {
     log(`manifest — ${err instanceof Error ? err.message : String(err)}`);
-    latestEl.textContent = 'Latest firmware: could not be loaded';
+    latestEl.textContent = 'release not available';
     say('error', 'Could not load the latest firmware information.', 'Check your internet connection and reload the page.');
     offer(null);
   }

@@ -5,65 +5,118 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="description" content="Update the firmware of your Strong Vibes Knob over USB, straight from the browser." />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#131210" />
+    <meta name="rating" content="adult" />
+    <meta
+      name="description"
+      content="Update the firmware of your Strong Vibes Knob over USB, straight from the browser. Nothing to install."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Strong Vibes Knob — firmware update" />
+    <meta
+      property="og:description"
+      content="Connect the knob with a USB cable and install the newest released firmware from the browser."
+    />
+    <meta property="og:url" content="https://knob.emw4u.com/" />
+    <link rel="canonical" href="https://knob.emw4u.com/" />
     <title>Strong Vibes Knob — firmware update</title>
   </head>
   <body>
+    <div class="adult">
+      Adults only (18+). Hobbyist hardware — build and use at your own risk. Not a medical device.
+    </div>
+
+    <header class="hero">
+      <div class="wrap">
+        <div class="kicker">Strong Vibes Knob by europemagicwand.com</div>
+        <h1>Update your<br /><span class="g">knob firmware.</span></h1>
+        <p class="lead">
+          Connect the knob with a USB cable and this page installs the newest released firmware —
+          straight from the browser, with nothing to install.
+        </p>
+      </div>
+    </header>
+
     <main>
-      <header>
-        <h1>Strong Vibes Knob</h1>
-        <p class="sub">Firmware update over USB</p>
-      </header>
+      <section aria-labelledby="update">
+        <div class="wrap">
+          <h2 id="update">
+            Update over USB
+            <span id="latest" class="tag" title="Latest released firmware">…</span>
+          </h2>
+          <p class="sub">Works in Chrome and Edge on a computer.</p>
 
-      <section class="card" aria-labelledby="how">
-        <p id="latest" class="latest">Latest firmware: …</p>
-        <h2 id="how">How it works</h2>
-        <ol>
-          <li>Connect the knob to this computer with a USB cable.</li>
-          <li>
-            Press <strong>Connect knob</strong> and pick
-            <strong>USB JTAG/serial debug unit</strong> in the list that opens.
-          </li>
-          <li>The page reads which firmware the knob has and offers the update if there is one.</li>
-        </ol>
+          <div class="card">
+            <ol class="steps">
+              <li>Connect the knob to this computer with a <b>USB cable</b>.</li>
+              <li>
+                Press <b>Connect knob</b> and pick <b>USB JTAG/serial debug unit</b> in the list
+                that opens.
+              </li>
+              <li>
+                The page reads which firmware the knob has and offers the update if there is one.
+              </li>
+            </ol>
 
-        <div id="status" class="status info" role="status" aria-live="polite"></div>
-        <progress id="progress" max="1" value="0" hidden></progress>
-        <div class="actions">
-          <button id="primary" type="button" hidden></button>
-          <button id="secondary" type="button" class="quiet" hidden></button>
+            <div id="status" class="status info" role="status" aria-live="polite"></div>
+            <progress id="progress" max="1" value="0" hidden></progress>
+            <div class="cta">
+              <button id="primary" type="button" class="btn primary" hidden></button>
+              <button id="secondary" type="button" class="btn ghost" hidden></button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <details id="cable-help" class="card">
-        <summary>Knob not in the list?</summary>
-        <p>
-          The knob’s USB-C socket is shared by two chips, and the way the plug is turned decides
-          which one the computer sees. If the list is empty, the plug is the wrong way round:
-        </p>
-        <ol>
-          <li>Unplug the cable <em>at the knob</em>.</li>
-          <li>Turn the plug over (half a turn) and plug it in again.</li>
-          <li>Press <strong>Connect knob</strong> again.</li>
-        </ol>
-        <p>
-          Still empty? Use a USB-A to USB-C cable that can carry data — some cables only charge.
-        </p>
-      </details>
+      <section aria-labelledby="help">
+        <div class="wrap">
+          <h2 id="help">If something is in the way</h2>
+          <p class="sub">The usual culprit is the cable.</p>
 
-      <details class="card">
-        <summary>Technical details</summary>
-        <pre id="log" aria-label="Update log"></pre>
-      </details>
+          <details id="cable-help" class="card">
+            <summary>Knob not in the list?</summary>
+            <p>
+              The knob’s USB-C socket is shared by two chips, and the way the plug is turned decides
+              which one the computer sees. If the list is empty, the plug is the wrong way round:
+            </p>
+            <ol class="steps">
+              <li>Unplug the cable <b>at the knob</b>.</li>
+              <li>Turn the plug over (half a turn) and plug it in again.</li>
+              <li>Press <b>Connect knob</b> again.</li>
+            </ol>
+            <p>
+              Still empty? Use a USB-A to USB-C cable that can carry data — some cables only charge.
+            </p>
+          </details>
 
-      <footer>
-        <p>
-          Works in Chrome and Edge on a computer. Firmware and source:
-          <a href="https://github.com/amok-products/strong-vibes-knob-control">strong-vibes-knob-control</a>.
-        </p>
-      </footer>
+          <details class="card">
+            <summary>Technical details</summary>
+            <div class="prompt-label"><span class="dot"></span> update log</div>
+            <pre id="log" aria-label="Update log"></pre>
+          </details>
+        </div>
+      </section>
     </main>
+
+    <footer>
+      <div class="wrap">
+        <p>
+          Firmware and updater licensed
+          <a href="https://github.com/amok-products/strong-vibes-knob-control/blob/main/LICENSE">Apache-2.0</a>.
+          Names governed by
+          <a href="https://github.com/amok-products/strong-vibes-knob-control/blob/main/TRADEMARK.md">TRADEMARK.md</a>.
+          Source and release notes on
+          <a href="https://github.com/amok-products/strong-vibes-knob-control">GitHub</a>. Part of
+          the <a href="https://github.com/amok-products/strong-vibes">Strong Vibes</a> builder
+          program.
+        </p>
+        <p>
+          <span class="mark">Strong Vibes™ · Europe Magic Wand® ·</span>
+          <a href="https://europemagicwand.com/strong-vibes-builder">europemagicwand.com/strong-vibes-builder</a>
+        </p>
+      </div>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

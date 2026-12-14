@@ -32,6 +32,11 @@ npm run build    # typecheck + production build into dist/
 
 Add `?trace` to the address to log every serial byte to the browser console.
 
+The look follows the Strong Vibes design system used by the other Strong Vibes
+sites (warm taupe surfaces, brass accent, Inter + JetBrains Mono); the tokens are
+at the top of `src/style.css`. The fonts are bundled with the page, so it loads
+nothing from third parties.
+
 `src/firmware.ts` and `src/md5.ts` are plain logic with tests; `src/knob.ts` is the
 USB side; `src/main.ts` is the page. Deployment and the pitfalls we hit are described
 in the repository's `AGENTS.md` ("Releases and the USB updater").

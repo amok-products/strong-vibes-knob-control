@@ -1,0 +1,26 @@
+{
+  "name": "strong-vibes-knob-updater",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser USB updater for the Strong Vibes Knob Control firmware",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types src/*.test.ts",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.2",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "esptool-js": "0.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/w3c-web-serial": "1.0.9",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  }
+}

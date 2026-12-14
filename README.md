@@ -12,6 +12,18 @@ the rotary encoder, touch LCD, and haptic driver.
 
 ---
 
+## Update a knob (no tools needed)
+
+To put the latest released firmware on a knob, open **<https://knob.emw4u.com>** in Chrome or
+Edge on a computer, connect the knob with a USB cable and press **Connect knob**. The page shows
+which firmware the knob has and installs the newest release if it is behind. Nothing needs to be
+installed, and the rest of this README (ESP-IDF, building from source) is not needed for that.
+
+Use a USB-A to USB-C cable. If the plug is turned the wrong way the page says so — see
+[USB-C cable orientation](#usb-c-cable-orientation--read-this-first) below. The page lives in [`updater/`](updater/).
+
+---
+
 ## Hardware target
 
 | | |
@@ -89,7 +101,7 @@ The board multiplexes a **single USB-C port between two MCUs** with an on-board 
 | USB-C orientation | Routes to | Port pattern |
 |---|---|---|
 | **A** | **ESP32-S3 native USB** — this is what we flash | `/dev/cu.usbmodem*` (macOS) · `/dev/ttyACM*` (Linux) |
-| **B** (flip 180°) | ESP32 audio co-processor (via CH343P bridge) | `/dev/cu.wchusbserial*` (macOS) · `/dev/ttyUSB*` (Linux) |
+| **B** (flip 180°) | ESP32 audio co-processor (via a WCH CH343P / CH340 bridge) | `/dev/cu.wchusbserial*` or `/dev/cu.usbserial-*` (macOS) · `/dev/ttyUSB*` (Linux) |
 
 **Verify you're on the ESP32-S3:**
 

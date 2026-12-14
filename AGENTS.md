@@ -89,6 +89,56 @@ python tools/ble_trace_capture.py PORT trace.log 3600   # timestamps every line
 - Stop the capture script before running esptool / `idf.py flash` on the same port.
 - Do not ship a trace build: flash the normal build again when the debugging is done.
 
+## Releases and the USB updater
+
+Users update a knob from a web page, <https://knob.emw4u.com>, served by GitHub Pages from
+`updater/`. It talks to the knob over Web Serial with `esptool-js`.
+
+**Cutting a release** (reaches users' knobs — do it deliberately, after hardware testing):
+
+```bash
+git tag v1.4.3 <merge commit on main>     # must equal SV_KNOB_FW_VERSION
+git push origin v1.4.3
+```
+
+The `Release` workflow builds the firmware in the `espressif/idf` container, refuses a tag that
+does not match `main/version.h` or is not on `main`, and publishes a GitHub Release with the four
+images plus `manifest.json` (`tools/make_release_manifest.py`). `Deploy updater` then publishes
+the site with the newest non-pre-release release. Firmware that is not released never reaches it.
+
+**How the updater knows what a knob runs.** `CMakeLists.txt` copies `SV_KNOB_FW_VERSION` into
+`PROJECT_VER`, so it lands in the app descriptor in flash (`0x20` into the app image). The updater
+enters the bootloader, reads the active OTA slot from `otadata` and then the descriptor. Builds
+before 1.4.3 have a git hash there and are treated as "older, version unknown".
+
+**Working on the updater locally** (Web Serial needs `localhost` or HTTPS):
+
+```bash
+idf.py build
+python tools/make_release_manifest.py build updater/public/firmware   # git-ignored
+cd updater && npm ci && npm test && npm run dev
+```
+
+Things that bit us — keep them in mind when changing `updater/src/knob.ts`:
+
+- **Keep flash reads small.** `esptool-js` asks the stub for 4 KiB blocks; in Chrome most of a
+  block never arrives over the USB-serial-JTAG port and `readFlash` hangs. Reads of a few hundred
+  bytes are fine, which is all the version check needs. (Writes are not affected.)
+- **Restart by hand.** `esptool-js` 0.7.1's hard reset never asserts the reset line. `close()`
+  pulses RTS with DTR released; with DTR asserted the chip comes back up in download mode
+  (dark screen) instead of the app.
+- **Both sides of the socket are listed on purpose.** The port list offers the main chip
+  (Espressif USB-serial-JTAG, `303A:1001`) and the WCH serial adapter in front of the audio chip
+  (vendor `1A86`; a flipped knob measured as CH340 `1A86:7523`, "USB Serial"). Picking the WCH
+  side is answered with "the plug is the wrong way round" and nothing is opened or written. With
+  only the main chip in the filter a flipped plug gave an empty list and no explanation. The
+  chip type and 16 MB flash size are still checked before anything is written.
+- The images are written separately at their offsets (never as one merged image), so the NVS
+  partition between them is left alone.
+- The custom domain is set in the repository's Pages settings, with a DNS `CNAME` from
+  `knob.emw4u.com` to `amok-products.github.io`.
+- Append `?trace` to the page address to log every serial byte to the browser console.
+
 ## BLE-name note
 
 The firmware advertises a fixed BLE device name defined once in `main/vibe_protocol.h`
@@ -134,6 +184,9 @@ main/idf_component.yml   dependency manifest (source of truth for components)
 components/      bundled local components (rotary-encoder BSP)
 skills/          synced reference docs (Vibe/Strong Vibes protocol, hardware map)
 docs/            in-repo dashboard / programming guide
+updater/         USB updater web page (Vite + TypeScript + esptool-js) → knob.emw4u.com
+tools/           release packaging (make_release_manifest.py), BLE trace capture
+.github/workflows/   build (CI), release (on tag vX.Y.Z), pages (deploys the updater)
 sdkconfig.defaults       committed defaults (NimBLE, PSRAM, target)
 ```
 

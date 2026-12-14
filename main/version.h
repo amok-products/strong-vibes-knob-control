@@ -14,4 +14,4 @@
  */
 #pragma once
 
-#define SV_KNOB_FW_VERSION      "1.4.2"
+#define SV_KNOB_FW_VERSION      "1.4.3"

@@ -1,0 +1,103 @@
+# Publishes the USB updater (updater/) to GitHub Pages together with the latest
+# released firmware. The site is what users open to update a knob, so this file
+# is the production deploy: removing it stops all updates of the site.
+#
+# Runs after every Release, when the updater itself changes on main, and by
+# hand. It always ships the newest non-pre-release GitHub Release; firmware
+# that has not been released never reaches the site.
+name: Deploy updater
+
+on:
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
+  push:
+    branches: ["main"]
+    paths: ["updater/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      has_release: ${{ steps.release.outputs.found }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch the latest released firmware
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null); then
+            echo "::notice::No firmware release exists yet — nothing to deploy."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --dir updater/public/firmware --pattern '*.bin' --pattern 'manifest.json'
+          echo "Deploying firmware $tag"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify the firmware against its manifest
+        if: steps.release.outputs.found == 'true'
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path("updater/public/firmware")
+          manifest = json.loads((root / "manifest.json").read_text())
+          for part in manifest["builds"][0]["parts"]:
+              data = (root / part["path"]).read_bytes()
+              if len(data) != part["size"] or hashlib.sha256(data).hexdigest() != part["sha256"]:
+                  sys.exit(f"{part['path']} does not match manifest.json")
+          print(f"firmware {manifest['version']}: {len(manifest['builds'][0]['parts'])} files verified")
+          PY
+
+      - name: Setup Node.js
+        if: steps.release.outputs.found == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: updater/package-lock.json
+
+      - name: Build the updater
+        if: steps.release.outputs.found == 'true'
+        working-directory: updater
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Setup Pages
+        if: steps.release.outputs.found == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        if: steps.release.outputs.found == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: updater/dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.has_release == 'true'
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -23,6 +23,18 @@ project.
 | `espressif/esp_lcd_st77916` | Espressif Component Registry | Apache-2.0 |
 | `lvgl/lvgl` | Espressif Component Registry (LVGL Kft) | MIT |
 
+## USB updater (`updater/`, resolved by `npm` from `updater/package.json`)
+
+The web updater is a separate program from the firmware. Its build bundles:
+
+| Package | Source | License |
+| --- | --- | --- |
+| `esptool-js` | Espressif Systems, npm | Apache-2.0 |
+| `pako` | npm (dependency of `esptool-js`) | MIT AND Zlib |
+| `atob-lite` | npm (dependency of `esptool-js`) | MIT |
+| `@fontsource/inter` (Inter typeface) | npm | OFL-1.1 |
+| `@fontsource/jetbrains-mono` (JetBrains Mono typeface) | npm | OFL-1.1 |
+
 ## Platform
 
 This firmware is built on **ESP-IDF** (Espressif IoT Development Framework),

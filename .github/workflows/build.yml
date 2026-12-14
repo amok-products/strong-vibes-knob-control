@@ -1,0 +1,70 @@
+# Builds the firmware and the USB updater on every pull request and on main.
+# The Release workflow calls it too, so what gets released is built the same
+# way as what CI checked.
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: Firmware (ESP-IDF)
+    runs-on: ubuntu-latest
+    # Same ESP-IDF release line the firmware is developed and hardware-tested on.
+    container: espressif/idf:v6.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build
+        shell: bash
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh"
+          idf.py build
+
+      - name: Package images and manifest
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          python tools/make_release_manifest.py build firmware
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: firmware/
+          if-no-files-found: error
+
+  updater:
+    name: USB updater (web)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: updater
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: updater/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Typecheck and build
+        run: npm run build

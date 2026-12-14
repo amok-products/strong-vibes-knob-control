@@ -276,6 +276,12 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 async function start(): Promise<void> {
+  // Browsers only offer USB access on secure pages; a plain-http visit would
+  // otherwise look like an unsupported browser.
+  if (!window.isSecureContext && location.protocol === 'http:') {
+    location.replace(`https://${location.host}${location.pathname}${location.search}`);
+    return;
+  }
   if (!serialSupported()) {
     say(
       'error',

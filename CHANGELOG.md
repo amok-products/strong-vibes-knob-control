@@ -7,6 +7,74 @@ this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The version here mirrors `SV_KNOB_FW_VERSION` in `main/version.h`. Bump both
 together on every functional change (see `CONTRIBUTING.md`).
 
+## [1.4.2] - 2026-12-13
+
+### Added
+- Optional **BLE trace build** (`CONFIG_SV_KNOB_BLE_TRACE`, off by default). It
+  logs every datagram between the knob, the wand and a web controller on the
+  serial console, with the knob's cached wand state, for debugging on hardware.
+  It does not change what the knob sends. Build it with the `sdkconfig.trace`
+  overlay in its own build directory and record the log with
+  `tools/ble_trace_capture.py` (see `AGENTS.md`). The normal build is unchanged
+  apart from the version number.
+
+## [1.4.1] - 2026-12-13
+
+### Changed
+- Larger boot logo: 256x239 instead of 178x166, held for 4 s instead of 3 s
+  before it fades into the UI. The embedded image grows from ~29 KB to ~60 KB.
+  The source art is now tracked in `assets/branding/`.
+
+### Fixed
+- Includes the wand power-button fix described under 1.3.10 below. It was
+  developed on a branch cut from 1.3.9, so 1.4.0 did not have it.
+
+## [1.4.0] - 2026-07-07
+
+### Changed
+- Switched to a full **OTA-capable 16 MB partition table** (`partitions.csv`),
+  replacing the previous 2 MB / single 1 MB-app / no-OTA default. The board is an
+  ESP32-S3R8 with 16 MB flash and 8 MB PSRAM; the old default mapped only 2 MB and
+  left ~14 MB unused. The new layout — `nvs` / `otadata` / `app0` (3 MB) /
+  `app1` (3 MB) / `spiffs` (~9.9 MB) / `coredump` (64 KB) — is byte-for-byte the
+  factory firmware's table, so app images stay OTA-compatible across the two slots.
+  The app (~0.85 MB) now sits in a 3 MB slot with ~70 % headroom instead of ~18 %.
+
+### Notes
+- **This changes the flash layout, so the device must be fully erased and
+  reflashed over USB once** (`idf.py erase-flash` then `flash`) — a plain app
+  re-flash onto the old table will not migrate it. After that one cable flash,
+  the hardware is OTA-ready.
+- This change makes OTA *possible* (partitions + slots + `otadata`); the runtime
+  update path (OTA-over-BLE + `esp_ota_*` + rollback) is a separate follow-up.
+  `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` is intentionally left off until that
+  code (with the required `esp_ota_mark_app_valid_cancel_rollback()` call) lands.
+- The `spiffs` partition is reserved for future UI assets (images/fonts). The
+  single embedded logo (~29 KB) stays in the app for now — a filesystem asset
+  pipeline is only worthwhile once artwork grows.
+
+## [1.3.10] - 2026-10-13
+
+### Fixed
+- The knob's reply to the wand's own power button no longer runs the motor at
+  full power. The reply was a flat pattern with `MIC=0xFF`, which the protocol
+  defines as "leave the level unchanged" — but the wand applies a pattern-header
+  MIC as a raw gain, so `0xFF` meant ×2.55, clamped to full duty. The reply now
+  resumes the level the knob's own flat last ran at in standalone use (as the
+  wand reported it), never below 2 (MIC 1 is silent). The resume level
+  deliberately survives the MIC-0 idle report the wand sends when its power
+  button turns it off, so a power-off/on returns to the level the user was at.
+  It falls back to a gentle default of 20 after a fresh connect and after any
+  Webapp session: a Webapp pattern's MIC is a gain on its own waveform, not the
+  intensity of the knob's flat, so the knob learns no levels while a Webapp is
+  connected and starts over when it leaves. The knob's screen and encoder
+  follow the level it restarted at instead of the value in the wand's
+  power-button report.
+- Every MIC the knob itself generates (the encoder and the power-button reply)
+  is clamped to 0–100, so it never emits one of the protocol's special values
+  (`0xEE` / `0xFF`). Datagrams from a connected Webapp are still forwarded to
+  the wand unchanged.
+
 ## [1.3.9] - 2026-07-04
 
 ### Changed

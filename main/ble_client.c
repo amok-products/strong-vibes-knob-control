@@ -415,6 +415,15 @@ void ble_client_forward(const uint8_t *data, uint16_t len)
     if (!cli_connected || write_val_handle == 0)
         return;
 
+#if CONFIG_SV_KNOB_BLE_TRACE
+    {
+        char hex[3 * 16 + 1] = {0};
+        for (int i = 0; i < len && i < 16; i++)
+            snprintf(hex + i * 3, 4, "%02x ", data[i]);
+        ESP_LOGI(TAG, "knob->emw [%d] %s", len, hex);
+    }
+#endif
+
     /* This is write-WITHOUT-response (no ACK), so a datagram lost here is lost
      * silently — and a dropped level-critical frame (e.g. a MIC=0 stop) leaves
      * the wand running while the knob's screen already shows 0. The most common

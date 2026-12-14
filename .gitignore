@@ -18,6 +18,12 @@ sdkconfig.old
 # --- Local reference material (SDK docs/examples — not part of the firmware build) ---
 resources/
 
+# --- USB updater (updater/) ---
+updater/node_modules/
+updater/dist/
+# Firmware images copied in for local testing / by the deploy workflow.
+updater/public/firmware/
+
 # --- Python ---
 __pycache__/
 *.pyc

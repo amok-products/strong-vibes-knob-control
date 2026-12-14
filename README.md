@@ -12,6 +12,18 @@ the rotary encoder, touch LCD, and haptic driver.
 
 ---
 
+## Update a knob (no tools needed)
+
+To put the latest released firmware on a knob, open **<https://knob.emw4u.com>** in Chrome or
+Edge on a computer, connect the knob with a USB cable and press **Connect knob**. The page shows
+which firmware the knob has and installs the newest release if it is behind. Nothing needs to be
+installed, and the rest of this README (ESP-IDF, building from source) is not needed for that.
+
+If the knob is not in the list the browser shows, the USB-C plug is the wrong way round — see
+[USB-C cable orientation](#usb-c-cable-orientation--read-this-first) below. The page lives in [`updater/`](updater/).
+
+---
+
 ## Hardware target
 
 | | |

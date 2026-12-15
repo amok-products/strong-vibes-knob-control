@@ -1,0 +1,30 @@
+// TRIAL (branch codespaces-trial): build the knob firmware in GitHub Codespaces,
+// with nothing installed on your own computer. See "Working in GitHub Codespaces"
+// in AGENTS.md. Same ESP-IDF image as CI (.github/workflows/build.yml).
+{
+  "name": "Strong Vibes Knob Control (ESP-IDF v6.0)",
+  "image": "espressif/idf:v6.0",
+  "features": {
+    // Node.js runs the USB updater page (updater/) that installs your build on the knob.
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Knob updater (my build)", "onAutoForward": "notify" }
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "idf.showOnboardingOnInit": false
+      },
+      "extensions": [
+        "saoudrizwan.claude-dev",
+        "GitHub.copilot-chat",
+        "espressif.esp-idf-extension",
+        "espressif.esp-idf-web"
+      ]
+    }
+  }
+}

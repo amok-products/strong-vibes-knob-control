@@ -119,6 +119,21 @@ python tools/make_release_manifest.py build updater/public/firmware   # git-igno
 cd updater && npm ci && npm test && npm run dev
 ```
 
+**Working in GitHub Codespaces (trial).** `.devcontainer/` opens this repo in a codespace on the
+same `espressif/idf:v6.0` image as CI, with Node.js for the updater. Nothing is installed on the
+user's computer. A codespace has **no USB port**, so `idf.py flash` and `idf.py monitor` cannot
+work there. Build in the codespace, then serve the updater with that build and let the user install
+it from their browser:
+
+```bash
+idf.py build
+tools/serve_my_build.sh        # packages build/ and serves the updater on port 5173
+```
+
+Tell the user to open port 5173 from the **Ports** tab in Chrome or Edge (*Open in Browser*), plug
+in the knob and press *Connect knob*. The page installs the build, also when the knob already runs
+the same version number. To go back to the official firmware they open <https://knob.emw4u.com>.
+
 Things that bit us — keep them in mind when changing `updater/src/knob.ts`:
 
 - **Keep flash reads small.** `esptool-js` asks the stub for 4 KiB blocks; in Chrome most of a
